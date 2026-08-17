@@ -1,0 +1,357 @@
+/* ==========================================================================
+   style.css - 中国象棋纯前端双人游戏
+   仅负责视觉表现，禁止使用 transform 旋转/翻转棋盘和棋子文字
+   ========================================================================== */
+
+/* ----------------------------- 基础重置 ----------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: #f5efe0;
+  color: #3e2e23;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  line-height: 1.5;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: manipulation;
+}
+
+/* ----------------------------- 房间控制区域 ----------------------------- */
+.room-controls {
+  width: 100%;
+  max-width: 680px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-bottom: 1px solid #d8cdb8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  z-index: 10;
+}
+
+.room-controls button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 22px;
+  background: #8b5a2b;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.room-controls button:active {
+  background: #6f4520;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.room-controls button:disabled {
+  background: #b9a58c;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.room-controls input[type='text'],
+.room-controls input[type='number'] {
+  min-height: 44px;
+  min-width: 140px;
+  padding: 0 12px;
+  border: 1px solid #cbbda8;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #3e2e23;
+  background: #fdfaf4;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.room-controls input:focus {
+  border-color: #8b5a2b;
+  box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.15);
+}
+
+.room-controls .room-id {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #f0e6d8;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #5b3a1e;
+}
+
+/* ----------------------------- 状态显示区域 ----------------------------- */
+.status-bar {
+  width: 100%;
+  max-width: 680px;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-bottom: 1px solid #d8cdb8;
+  font-size: 0.92rem;
+}
+
+.status-bar .status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-bar .status-label {
+  color: #7a6a58;
+}
+
+.status-bar .status-value {
+  font-weight: 600;
+  color: #3e2e23;
+}
+
+.status-bar .turn-red {
+  color: #b23a2e;
+}
+
+.status-bar .turn-black {
+  color: #1e2a38;
+}
+
+.status-bar .connection-state {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #f0e6d8;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-bar .connection-state.connected {
+  background: #dff0d8;
+  color: #3c763d;
+}
+
+.status-bar .connection-state.waiting,
+.status-bar .connection-state.connecting,
+.status-bar .connection-state.creating {
+  background: #fcf8e3;
+  color: #8a6d3b;
+}
+
+.status-bar .connection-state.disconnected,
+.status-bar .connection-state.error {
+  background: #f2dede;
+  color: #a94442;
+}
+
+.status-bar .game-result {
+  font-weight: 700;
+  color: #c0392b;
+}
+
+/* ----------------------------- 棋盘容器 ----------------------------- */
+.board-container {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6vmin 4vmin;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* 棋盘本身：保持 8:9 宽高比，禁止旋转/翻转 */
+.board {
+  position: relative;
+  width: min(100%, calc((100vh - 12rem) * 8 / 9), calc((100dvh - 12rem) * 8 / 9), 600px);
+  aspect-ratio: 8 / 9;
+  background-color: #f0d9b5;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 9" shape-rendering="crispEdges"><g stroke="%235d4037" stroke-width="0.055" fill="none"><path d="M0,0H8M0,1H8M0,2H8M0,3H8M0,4H8M0,5H8M0,6H8M0,7H8M0,8H8M0,9H8M0,0V9M8,0V9M1,0V4M1,5V9M2,0V4M2,5V9M3,0V4M3,5V9M4,0V4M4,5V9M5,0V4M5,5V9M6,0V4M6,5V9M7,0V4M7,5V9M3,0L5,2M5,0L3,2M3,7L5,9M5,7L3,9"/></g></svg>');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 2px solid #5d4037;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  overflow: visible;
+  z-index: 0;
+}
+
+/* 河界文字，仅视觉装饰 */
+.board::after {
+  content: '楚河            汉界';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%); /* 仅定位居中，不旋转/翻转 */
+  font-size: clamp(0.55rem, 3.2vmin, 1.3rem);
+  letter-spacing: 0.35em;
+  color: rgba(93, 64, 55, 0.68);
+  pointer-events: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* ----------------------------- 棋子样式 ----------------------------- */
+.piece {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10%;              /* 约等于一格宽度的 80% */
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 4.6vmin, 1.9rem);
+  line-height: 1;
+  text-align: center;
+  background: radial-gradient(circle at 30% 28%, #fffdf5, #e8d5b5);
+  border: 1.5px solid #5d4037;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -50%); /* 仅用于将棋子中心定位到交叉点 */
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+/* 红方棋子 */
+.piece.red {
+  color: #b23a2e;
+  background: radial-gradient(circle at 30% 28%, #fff4f0, #f5cfc8);
+  border-color: #a52a1d;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* 黑方棋子 */
+.piece.black {
+  color: #1e2a38;
+  background: radial-gradient(circle at 30% 28%, #f9fafb, #cfd6dd);
+  border-color: #2c3e50;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+/* 当前选中高亮 */
+.piece.selected {
+  border-color: #f1c40f;
+  box-shadow: 0 0 0 3px #f1c40f, 0 0 14px 4px rgba(241, 196, 15, 0.65),
+    0 3px 8px rgba(0, 0, 0, 0.3);
+  z-index: 3;
+}
+
+/* 可选移动目标提示（供 game.js 动态添加时使用） */
+.piece.move-target,
+.move-target {
+  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.8), 0 0 12px rgba(46, 204, 113, 0.6);
+  border-color: #2ecc71;
+}
+
+/* ----------------------------- 提示信息区域 ----------------------------- */
+.message {
+  width: 100%;
+  max-width: 680px;
+  padding: 8px 14px;
+  min-height: 1.6em;
+  text-align: center;
+  font-size: 0.92rem;
+  color: #6b5a4a;
+  background: rgba(255, 255, 255, 0.65);
+  border-top: 1px solid #e0d5c3;
+}
+
+.message.error {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.message.success {
+  color: #3c763d;
+  font-weight: 600;
+}
+
+/* ----------------------------- 横竖屏兼容 ----------------------------- */
+/* 横屏时适度压缩上下留白，保证棋盘完整显示 */
+@media (orientation: landscape) {
+  .board-container {
+    padding: 4vmin 3vmin;
+  }
+
+  .board {
+    width: min(100%, calc((100vh - 9rem) * 8 / 9), calc((100dvh - 9rem) * 8 / 9), 600px);
+  }
+
+  .room-controls,
+  .status-bar,
+  .message {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+/* 超小屏幕进一步优化触摸 */
+@media (max-width: 360px) {
+  .piece {
+    font-size: clamp(0.7rem, 4.5vmin, 1.1rem);
+  }
+
+  .room-controls button {
+    padding: 0 12px;
+    min-height: 40px;
+    font-size: 0.92rem;
+  }
+
+  .room-controls input[type='text'],
+  .room-controls input[type='number'] {
+    min-height: 40px;
+    min-width: 110px;
+    font-size: 0.92rem;
+  }
+}
+
+/* 大屏桌面端居中限制 */
+@media (min-width: 1024px) {
+  .board-container {
+    padding: 24px 16px;
+  }
+}
+
+/* 隐藏类 */
+.hidden {
+  display: none !important;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中国象棋 - 双人在线对战</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 页面标题 -->
+    <header class="app-header">
+        <h1 class="app-title">中国象棋</h1>
+        <p class="app-subtitle">双人在线对战</p>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="app-main">
+        <!-- 房间控制区域 -->
+        <section class="room-controls" aria-label="房间控制">
+            <div class="room-create-group">
+                <button id="create-room-btn" class="btn btn-primary" type="button">创建房间</button>
+                <div class="room-id-display">
+                    <span class="room-id-label">房间号：</span>
+                    <span id="room-id-display" class="room-id-value">-</span>
+                </div>
+            </div>
+            <div class="room-join-group">
+                <input
+                    id="room-id-input"
+                    class="room-id-input"
+                    type="text"
+                    placeholder="输入房间号"
+                    maxlength="20"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <button id="join-room-btn" class="btn btn-secondary" type="button">加入房间</button>
+            </div>
+        </section>
+
+        <!-- 状态显示区域 -->
+        <section class="status-display" aria-label="游戏状态">
+            <div class="status-item">
+                <span class="status-label">当前回合：</span>
+                <span id="current-turn-display" class="status-value">等待开始</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">连接状态：</span>
+                <span id="connection-status-display" class="status-value">未连接</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">游戏结果：</span>
+                <span id="game-result-display" class="status-value">-</span>
+            </div>
+        </section>
+
+        <!-- 棋盘容器 -->
+        <section class="board-section" aria-label="棋盘">
+            <div id="board-container" class="board-container">
+                <!-- 棋盘网格和棋子由 game.js 动态渲染，禁止在 HTML 中直接写棋子元素 -->
+            </div>
+        </section>
+
+        <!-- 提示信息区域 -->
+        <section class="message-area" aria-label="提示信息">
+            <p id="message-display" class="message-text"></p>
+        </section>
+    </main>
+
+    <!-- 脚本加载区域 -->
+    <!-- PeerJS CDN（固定版本 1.5.4） -->
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
+    </script>
+    <!-- network.js 必须在 game.js 之前加载 -->
+    <script src="network.js"></script>
+    <!-- game.js 在 network.js 之后加载，能够读取 window.Network 对象 -->
+    <script src="game.js"></script>
+</body>
+</html>
